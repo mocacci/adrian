@@ -94,7 +94,8 @@ function openPage(k,back=false){
  const [label,en,title,intro]=sections[k]||[];
  const i=keys.indexOf(k);
  const head='<h2 id="heading"><i>'+en+'</i>'+title+'</h2>';
- if(k==='letter')page.innerHTML=`<div class="letter">
+ if(k==='post')Post.home();
+ else if(k==='letter')page.innerHTML=`<div class="letter">
  <div class="packet">
  <div class="lining" aria-hidden="true"></div>
  <div class="stationery">

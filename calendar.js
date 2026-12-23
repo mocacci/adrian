@@ -37,7 +37,8 @@ function colors(){
 function paint(){
  $('#dates').innerHTML=Array.from(week,w=>'<div class="wd">'+w+'</div>').join('')+'<div class="filler"></div>'+days.map(d=>{
  let list=journal.map((x,i)=>x.d===d?chip(x,i):'').join('');
- return '<div class="datebox '+(d===day?'selected':'')+'"><button class="day" aria-pressed="'+(d===day)+'" aria-label="'+dateString(d)+'" data-day="'+d+'">'+d+(occasions.some(o=>o[0]===d)?'<i>✦</i>':'')+'</button>'+list+'</div>'
+ const mail=typeof Post!=='undefined'?Post.badge(d):'';
+ return '<div class="datebox '+(d===day?'selected':'')+'"><button class="day" aria-pressed="'+(d===day)+'" aria-label="'+dateString(d)+'" data-day="'+d+'">'+d+(occasions.some(o=>o[0]===d)?'<i>✦</i>':'')+'</button>'+mail+list+'</div>'
  }).join('')+'<div class="last"></div>';
  $('#move').value=day;
  $('#today').innerHTML=journal.map((x,i)=>x.d===day?chip(x,i,true):'').join('')||'';
