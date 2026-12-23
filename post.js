@@ -18,7 +18,7 @@ const prompt=`[OOC: 잠시 롤플레잉을 멈추고 아드리안 벨몬트가 �
 Adrian Belmont
 P.S. (짧은 추신)]`;
 const valid=m=>m&&Number.isInteger(m.day)&&m.day>=1&&m.day<=31&&
- ['id','to','body','ps'].every(k=>typeof m[k]==='string')&&/^[\w-]{1,100}$/.test(m.id)&&m.id!==first.id&&m.to.trim()&&m.to.length<=80&&m.body.trim()&&m.body.length<=12000&&m.ps.length<=1000&&typeof m.seen==='boolean';
+ ['id','to','body','ps'].every(k=>typeof m[k]==='string')&&/^[\w-]{1,100}$/.test(m.id)&&m.id!==first.id&&m.to.trim()&&m.to.length<=80&&m.body.trim()&&typeof m.seen==='boolean';
 let box=[],snapshot,sessionOnly=false,selected=1,view='home',pending=false;
 function load(){
  try{
@@ -58,7 +58,7 @@ function home(){
  layout('home',`<section class="postHome"><small>NEW YORK &nbsp; · &nbsp; DECEMBER 1999</small>
  <h2 id="heading" class="postTitle">Letters from Adrian</h2>
  <p>아드리안의 편지함 &nbsp; · &nbsp; ${all().length}통</p>
- ${act('add','＋ 편지 등록','','primary')} ${act('guide','캐챗 명령어')}
+ ${act('add','＋ 편지 등록','','primary')} ${act('guide','OOC')}
  <div class="town"><div class="roof"><i></i><i></i><i></i><i></i><i></i><img src="ribbon.png" alt=""></div>
  <div class="facade">${windows}<div class="houseName">BELMONT</div><div class="houseYear">NEW YORK</div></div></div>
  <p class="key">금빛 창문은 새 편지, 열린 봉투는 읽은 편지예요.</p>
@@ -82,12 +82,13 @@ function home(){
  }
 }
 function instructions(){
- layout('guide',`<h2 id="heading"><i>Private correspondence</i>캐챗에서 편지 받기</h2>
- <p>아드리안과 대화하다 편지를 받고 싶은 날, 아래 명령어를 채팅창에 보내세요. 답장 전체를 복사해 편지 등록 칸에 붙여 넣으면 돼요.</p>
+ layout('guide',`<h2 id="heading"><i>Private correspondence</i>OOC로 편지 받기</h2>
+ <p>아드리안과 대화하다 편지를 받고 싶은 날, 아래 OOC를 채팅방에 보내세요. 아드리안이 보내온 편지를 복사해 편지 등록 칸에 붙여넣으세요.</p>
  <pre class="postText">${esc(prompt)}</pre>
- <p class="hint">홈페이지는 AI를 호출하지 않아요. 캐챗 답변에는 이용 중인 채팅 서비스의 요금이 적용돼요.</p>
- ${act('copy','명령어 복사','','primary')} ${act('add','편지 등록')}`)
+ <p class="hint">홈페이지는 AI를 호출하지 않아요. OOC에 대한 답변에는 이용 중인 채팅 서비스의 요금이 적용돼요.</p>
+ ${act('copy','OOC 복사','','primary')} ${act('add','편지 등록')}`)
 }
+const isTemplate=s=>/^\s*\[?OOC\s*[:：]/i.test(s)&&s.includes('(편지 내용)');
 function parse(raw){
  const lines=raw.replace(/\r/g,'').split('\n').map(s=>s.trim().replace(/^\x60\x60\x60.*$|^---+$|^\*+|\*+$/g,'').replace(/\*\*/g,'').trim());
  let d,to='',ps='';
@@ -111,28 +112,40 @@ function parse(raw){
 function add(d){
  selected=d||selected;
  layout('add',`<h2 id="heading"><i>Letters from Adrian</i>편지 등록</h2>
- <p>캐챗 답장 전체를 붙여 넣거나 본문만 입력하세요.</p>
+ <p>채팅방에 OOC 입력 → 편지 내용 복사 → 붙여넣기</p>
  <form id="postForm" autocomplete="off">
- <label>편지 내용<textarea id="postBody" required rows="7" placeholder="여기에 붙여 넣으면 날짜와 수신인, 추신을 찾아 나눠 담아요."></textarea></label>
+ <label>편지 내용<textarea id="postBody" required rows="7" placeholder="아드리안의 답장을 붙여넣으면 날짜와 수신인, 추신이 각 칸에 채워져요."></textarea></label>
+ <div class="hint" id="postInfo" role="status"></div>
  <div class="postPair"><label>날짜<select id="postDay">${days.map(n=>'<option value="'+n+'" '+(n===selected?'selected':'')+'>'+dateString(n)+'</option>').join('')}</select></label>
- <label>수신인<input id="postName" required placeholder="Bianca" value="${esc(form['이름']||'')}"></label></div>
+ <label>수신인<input id="postName" required placeholder="{{user}}" value="${esc(form['이름']||'')}"></label></div>
  <label>추신 · 선택<textarea id="postPS" rows="2" placeholder="P.S."></textarea></label>
  <p class="hint">등록한 편지는 이 브라우저에만 보관돼요. 같은 날 여러 통을 담을 수 있어요.</p>
- <button class="primary">봉투에 담기</button> ${act('copy','캐챗 명령어 복사')}</form>`);
+ <button class="primary">봉투에 담기</button> ${act('copy','OOC 복사')}</form>`);
  const body=$('#postBody');
+ const updateInfo=()=>{
+  const template=isTemplate(body.value);
+  $('#postInfo').textContent=template?'지금 붙여넣은 건 OOC 양식이에요. 채팅방에 보내고 아드리안이 쓴 답장으로 바꿔 주세요.':
+   (body.value?'본문 '+body.value.length.toLocaleString()+'자'+($('#postPS').value?' · 추신 '+$('#postPS').value.length.toLocaleString()+'자':''):'');
+  $('#postForm .primary').disabled=template;
+ };
+ body.oninput=$('#postPS').oninput=updateInfo;
  body.onpaste=e=>{
   const raw=e.clipboardData?.getData('text/plain');if(!raw||body.selectionEnd-body.selectionStart!==body.value.length)return;
-  e.preventDefault();const m=parse(raw);body.value=m.body;
+  if(isTemplate(raw))return;
+  const m=parse(raw);if(!m.body)return;
+  e.preventDefault();body.value=m.body;
   if(m.day)$('#postDay').value=m.day;
   if(m.to)$('#postName').value=m.to;
   $('#postPS').value=m.ps;
+  updateInfo();
   toast(m.day?'날짜와 내용을 확인해 주세요.':'편지를 받은 날짜를 선택해 주세요.')
  };
  $('#postForm').onsubmit=e=>{
   e.preventDefault();load();
   const m={id:uid(),day:+$('#postDay').value,to:$('#postName').value.trim(),body:body.value.trim(),ps:$('#postPS').value.trim(),seen:false};
   if(!m.to||!m.body)return toast('수신인과 내용을 입력해 주세요.');
-  if(!valid(m))return toast('이름 80자, 본문 12,000자, 추신 1,000자 이내로 입력해 주세요.');
+  if(isTemplate(m.body))return updateInfo();
+  if(!valid(m))return toast('수신인은 80자 이내로 입력해 주세요.');
   box.push(m);persist();selected=m.day;dayView(m.day,m.id)
  }
 }
@@ -215,10 +228,14 @@ async function printLetter(m,b){
   const regular='17px Pretendard,sans-serif',script='54px "Great Vibes",Pretendard,sans-serif',fine='15px Pretendard,sans-serif';
   const header=splitText(c,'Dear '+m.to+',',script,395),body=splitText(c,m.body,regular,392),ps=m.ps?splitText(c,'P.S. '+m.ps,fine,366):[];
   const pages=[];
-  for(let i=0;i<body.length;i+=44)pages.push(body.slice(i,i+44));
+  for(let i=0;i<body.length;i+=44)pages.push({lines:body.slice(i,i+44),notes:[]});
+  const signed=pages.at(-1);
+  signed.signature=true;
+  signed.notes=ps.slice(0,Math.max(4,44-signed.lines.length));
+  for(let i=signed.notes.length;i<ps.length;i+=44)pages.push({lines:[],notes:ps.slice(i,i+44)});
   const showPage=(ix,auto)=>{
-   const lines=pages[ix],last=ix===pages.length-1;
-   const h=205+header.length*65+lines.reduce((sum,l)=>sum+(l?31:16),0)+(last?88+ps.length*26:48)+260;
+   const {lines,notes,signature}=pages[ix],last=ix===pages.length-1;
+   const h=205+header.length*65+lines.reduce((sum,l)=>sum+(l?31:16),0)+(signature?88:0)+notes.length*26+(last?0:48)+260;
    const scale=Math.min(2.5,7600/h,Math.sqrt(14000000/(600*h)));
    canvas.width=Math.ceil(600*scale);canvas.height=Math.ceil(h*scale);
    c.scale(scale,scale);c.save();c.translate(600,0);c.rotate(Math.PI/2);c.drawImage(bg,0,0,h,600);c.restore();
@@ -234,10 +251,12 @@ async function printLetter(m,b){
    let y=208;
    for(const s of header){text(s,y,script,'#861729');y+=65}
    for(const s of lines){text(s,y,regular);y+=s?31:16}
-   if(last){
+   if(signature){
     c.save();c.translate(300,y+33);c.rotate(-.045);c.translate(-300,0);text('Adrian Belmont',0,'45px "Great Vibes"','#841b29');c.restore();
-    y+=82;for(const s of ps){text(s,y,fine,'#78463d');y+=26}
-   }else text('To be continued…',y+20,'27px "Great Vibes"');
+    y+=82
+   }
+   for(const s of notes){text(s,y,fine,'#78463d');y+=26}
+   if(!last)text('To be continued…',y+20,'27px "Great Vibes"');
    shade(4,-1);
    poly([[40,end-230],[300,end-29],[560,end-230],[560,end],[40,end]],grad(40,0,560,0,'#fff8ea','#e3d9c5','#fff8ea'));
    poly([[40,end],[281,end-148],[319,end-148],[560,end]],grad(70,end-130,535,end,'#e5d7be','#fff9ee','#ecdfc8'));
