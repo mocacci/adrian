@@ -6,6 +6,8 @@
 .postHome{text-align:center;max-width:535px;margin:auto}
 #reader[data-kind=post] .postHome>p+button[data-post="add"],
 #reader[data-kind=post] .postHome>button[data-post="guide"],
+#reader[data-kind=post] .postHome>.postRow+button[data-post="add"],
+#reader[data-kind=post] .postHome>button[data-post="add"]+button[data-post="home"],
 #reader[data-kind=post] article>.postText~button:is([data-post="copy"],[data-post="add"]){
  display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;
  box-sizing:border-box;width:min(112px,47%);height:45px;min-height:45px;padding:0 6px;
