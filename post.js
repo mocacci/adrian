@@ -10,7 +10,7 @@ const first={id:'invitation',day:1,to:'New Yorker',body:`오늘 저녁, 시간 �
 내가 늦으면 먼저 가도 좋아요.
 
 그런데 그쪽이 늦으면 나는 좀 기다리죠.`,ps:'이건 추가 근무로 쳐주기 어려워요.',seen:true};
-const prompt=`[OOC: 잠시 롤플레잉을 멈추고 아드리안 벨몬트가 오늘 나에게 쓴 사적인 편지만 출력해 주세요. 현재 극 중 날짜와 관계, 그가 직접 아는 최근 사건과 둘만의 농담을 반영하세요. 아드리안 특유의 여유와 다정한 존댓말로, 마음은 사소한 배려와 다음 약속에 담아 주세요. 없는 추억이나 내 반응은 만들지 마세요. 본문은 한국어 200~400자, 문단 사이 한 줄 띄우기. 아래 형식만 출력하고 괄호 속 설명은 실제 내용으로 교체하세요.
+const prompt=`[OOC: 잠시 롤플레잉을 멈추고 아드리안 벨몬트가 오늘 나에게 쓴 사적인 편지만 출력해 주세요. 현재 극 중 날짜와 관계, 그가 직접 아는 최근 사건과 둘만의 농담을 반영하세요. 아드리안 특유의 여유와 다정한 존댓말로, 마음은 사소한 배려와 다음 약속에 담아 주세요. 없는 추억이나 내 반응은 만들지 마세요. 본문은 한국어로 충분히 긴 장문의 편지로 작성하되, 한 번의 응답 안에서 서명과 추신까지 반드시 완결하세요. 문단 사이 한 줄 띄우기. 아래 형식만 출력하고 괄호 속 설명은 실제 내용으로 교체하세요.
 날짜: 1999-12-(일)
 수신인: (이름 또는 애칭)
 본문:
@@ -59,9 +59,9 @@ function home(){
  <h2 id="heading" class="postTitle">Letters from Adrian</h2>
  <p>아드리안의 편지함 &nbsp; · &nbsp; ${all().length}통</p>
  ${act('add','＋ 편지 등록','','primary')} ${act('guide','OOC')}
- <div class="town"><div class="roof"><i></i><i></i><i></i><i></i><i></i><img src="ribbon.png" alt=""></div>
+ <div class="town"><div class="roof" aria-hidden="true"><svg viewBox="0 0 500 76"><path d="M3 74H497L250 2Z M370 38V20H386V43" fill="none" stroke="currentColor" stroke-width="1.2"/></svg><span>B</span></div>
  <div class="facade">${windows}<div class="houseName">BELMONT</div><div class="houseYear">NEW YORK</div></div></div>
- <p class="key">금빛 창문은 새 편지, 열린 봉투는 읽은 편지예요.</p>
+ <p class="key">버건디 창문은 새 편지, 열린 봉투는 읽은 편지예요.</p>
  <div class="postTools">${act('backup','전체 백업')} ${act('import','백업 불러오기')}<input hidden id="postFile" type="file" accept=".json,application/json"></div>
  <p class="hint">${sessionOnly?'저장 공간을 사용할 수 없어요. 이 탭을 닫기 전에 백업해 주세요.':'이 브라우저에만 저장돼요. 기기를 바꾸거나 사이트 데이터를 지우기 전에 백업해 주세요.'}<br>백업에는 편지 원문이 들어 있어요. 개인적으로 보관해 주세요.</p></section>`);
  $('#postFile').onchange=async e=>{
@@ -109,10 +109,26 @@ function parse(raw){
  if(/^[-—–\s]*(?:서명\s*[:：]\s*)?(?:Adrian Belmont|아드리안 벨몬트)[.\s]*$/i.test(lines.at(-1)))lines.pop();
  return {day:d,to,body:lines.join('\n').trim(),ps}
 }
-function add(d){
+function cleanLetter(m){
+ let body=m.body.trim(),ps=m.ps.trim();
+ const signature=/^(?:[-—–]\s*)?(?:서명\s*[:：]\s*)?(?:Adrian Belmont|아드리안 벨몬트)\.?$/i;
+ const label=/^(?:p\.?\s*s\.|ps(?=\s|[:：]|$)|추신(?=\s|[:：]|$))\s*[:：]?\s*/i;
+ const lines=body.split('\n');
+ while(lines.length>1){
+  const tail=lines.at(-1).trim().replace(/^\*+|\*+$/g,'').trim();
+  if(tail&&!signature.test(tail))break;
+  lines.pop()
+ }
+ body=lines.join('\n').trim();
+ ps=ps.replace(/^\*\*([\s\S]+)\*\*$/,'$1').trim();
+ while(label.test(ps))ps=ps.replace(label,'');
+ return {...m,body,ps}
+}
+function add(d,original){
  selected=d||selected;
- layout('add',`<h2 id="heading"><i>Letters from Adrian</i>편지 등록</h2>
- <p>채팅방에 OOC 입력 → 편지 내용 복사 → 붙여넣기</p>
+ const editing=!!original;
+ layout('add',`<h2 id="heading"><i>Letters from Adrian</i>${editing?'편지 수정':'편지 등록'}</h2>
+ <p>${editing?'서명과 P.S.는 자동으로 붙어요. 날짜를 바꾸면 해당 날짜로 편지가 이동해요.':'채팅방에 OOC 입력 → 편지 내용 복사 → 붙여넣기'}</p>
  <form id="postForm" autocomplete="off">
  <label>편지 내용<textarea id="postBody" required rows="7" placeholder="아드리안의 답장을 붙여넣으면 날짜와 수신인, 추신이 각 칸에 채워져요."></textarea></label>
  <div class="hint" id="postInfo" role="status"></div>
@@ -120,7 +136,7 @@ function add(d){
  <label>수신인<input id="postName" required placeholder="{{user}}" value="${esc(form['이름']||'')}"></label></div>
  <label>추신 · 선택<textarea id="postPS" rows="2" placeholder="P.S."></textarea></label>
  <p class="hint">등록한 편지는 이 브라우저에만 보관돼요. 같은 날 여러 통을 담을 수 있어요.</p>
- <button class="primary">봉투에 담기</button> ${act('copy','OOC 복사')}</form>`);
+ <button class="primary">${editing?'수정 저장':'봉투에 담기'}</button> ${editing?act('date','취소',original.day):act('copy','OOC 복사')}</form>`);
  const body=$('#postBody');
  const updateInfo=()=>{
   const template=isTemplate(body.value);
@@ -129,6 +145,11 @@ function add(d){
   $('#postForm .primary').disabled=template;
  };
  body.oninput=$('#postPS').oninput=updateInfo;
+ if(editing){
+  const draft=cleanLetter(original);
+  body.value=draft.body;$('#postName').value=draft.to;$('#postPS').value=draft.ps;
+  updateInfo()
+ }
  body.onpaste=e=>{
   const raw=e.clipboardData?.getData('text/plain');if(!raw||body.selectionEnd-body.selectionStart!==body.value.length)return;
   if(isTemplate(raw))return;
@@ -136,17 +157,23 @@ function add(d){
   e.preventDefault();body.value=m.body;
   if(m.day)$('#postDay').value=m.day;
   if(m.to)$('#postName').value=m.to;
-  $('#postPS').value=m.ps;
+  if(!editing||m.ps||m.day||m.to)$('#postPS').value=m.ps;
   updateInfo();
   toast(m.day?'날짜와 내용을 확인해 주세요.':'편지를 받은 날짜를 선택해 주세요.')
  };
  $('#postForm').onsubmit=e=>{
   e.preventDefault();load();
-  const m={id:uid(),day:+$('#postDay').value,to:$('#postName').value.trim(),body:body.value.trim(),ps:$('#postPS').value.trim(),seen:false};
+  const m=cleanLetter({id:original?.id??uid(),day:+$('#postDay').value,to:$('#postName').value.trim(),body:body.value.trim(),ps:$('#postPS').value.trim(),seen:original?.seen??false});
   if(!m.to||!m.body)return toast('수신인과 내용을 입력해 주세요.');
   if(isTemplate(m.body))return updateInfo();
   if(!valid(m))return toast('수신인은 80자 이내로 입력해 주세요.');
-  box.push(m);persist();selected=m.day;dayView(m.day,m.id)
+  if(editing){
+   const i=box.findIndex(item=>item.id===m.id);
+   if(i<0||['day','to','body','ps'].some(k=>box[i][k]!==original[k]))return toast('다른 탭에서 편지가 변경됐어요. 내용을 복사하고 다시 열어 주세요.');
+   m.seen=box[i].seen;box[i]=m;
+  }else box.push(m);
+  persist();selected=m.day;dayView(m.day,editing?null:m.id);
+  if(editing&&!sessionOnly)toast('12월 '+m.day+'일 편지를 수정했어요.')
  }
 }
 function dayView(d,focus){
@@ -155,13 +182,14 @@ function dayView(d,focus){
  layout('day',`<section class="postHome"><small>DECEMBER ${two(d)}, 1999</small><h2 class="postTitle" id="heading">For You</h2>
  <p>${list.length}통의 편지 &nbsp; · &nbsp; 봉투를 눌러 열어 보세요.</p>
  ${list.slice().reverse().map(m=>`<div class="postRow"><button data-post="read" data-num="${m.id}" class="sealed ${m.seen?'seen':''}"><span>${m.seen?'읽은 편지':'새 편지'} &nbsp; · &nbsp; No. ${list.indexOf(m)+1}</span><img src="wax.png" alt=""><b>Dear ${esc(m.to)},</b></button>
- ${m!==first?act('remove','삭제',m.id,'delPost'):''}</div>`).join('')}
+ ${m!==first?act('edit','수정',m.id,'delPost')+act('remove','삭제',m.id,'delPost'):''}</div>`).join('')}
  ${act('add','이날 편지 추가',d,'primary')} ${act('home','편지함')}</section>`);
  if(focus&&!sessionOnly)toast('12월 '+d+'일에 편지가 도착했어요.')
 }
 function show(m,button){
  const origin=button.getBoundingClientRect();
  if(!m.seen){m.seen=true;persist()}
+ m=cleanLetter(m);
  layout('read',`<div class="letter personal">
  <div class="packet"><div class="lining"></div><div class="stationery">
  <small>BELMONT HERITAGE &nbsp; · &nbsp; DEC ${m.day}, 1999</small>
@@ -169,7 +197,7 @@ function show(m,button){
  ${m.body.split(/\n\s*\n/).map(p=>'<p>'+esc(p).replaceAll('\n','<br>')+'</p>').join('')}
  <p class="sign">Adrian Belmont</p>${m.ps?'<div class="hint">P.S. '+esc(m.ps).replaceAll('\n','<br>')+'</div>':''}
  </div><div class="pocket" aria-hidden="true"><div class="folds"></div><div class="lap"></div><img src="wax.png" alt=""></div></div>
- <div class="postActions">${act('png','이미지로 저장',m.id,'primary')} ${act('date','목록',m.day)} ${act('home','편지함')}</div><div id="prints"></div></div>`,true);
+ <div class="postActions">${act('png','이미지로 저장',m.id,'primary')} ${m.id!==first.id?act('edit','편지 수정',m.id):''} ${act('date','목록',m.day)} ${act('home','편지함')}</div><div id="prints"></div></div>`,true);
  if(!reduced.matches){
   if($('.packet').offsetHeight<innerHeight*1.35)drawLetter(origin);
   else $('.packet').animate([{opacity:0,transform:'translateY(45px)'},{opacity:1,transform:'none'}],{duration:490})
@@ -191,11 +219,12 @@ document.addEventListener('click',e=>{
   case 'guide':instructions();break;
   case 'copy':copy(prompt);break;
   case 'add':add(+n);break;
+  case 'edit':if(m&&m!==first)add(m.day,m);break;
   case 'read':if(m)show(m,b);break;
   case 'remove':if(m&&m!==first&&confirm('이 편지 한 통을 삭제할까요?')){load();box=box.filter(x=>x.id!==n);persist();on(selected).length?dayView(selected):home()}break;
   case 'backup':load();download(new Blob([JSON.stringify({format:'belmont-letters-1',letters:box})],{type:'application/json'}),'Belmont-letters-1999.json');break;
   case 'import':$('#postFile').click();break;
-  case 'png':if(m)printLetter(m,b);break;
+  case 'png':if(m)printLetter(cleanLetter(m),b);break;
  }
 },true);
 window.addEventListener('storage',e=>{if(e.key===storeKey&&!sessionOnly){load();if(modal.open&&current==='post'&&view==='home')home()}});
@@ -227,15 +256,22 @@ async function printLetter(m,b){
   const canvas=document.createElement('canvas'),c=canvas.getContext('2d');
   const regular='17px Pretendard,sans-serif',script='54px "Great Vibes",Pretendard,sans-serif',fine='15px Pretendard,sans-serif';
   const header=splitText(c,'Dear '+m.to+',',script,395),body=splitText(c,m.body,regular,392),ps=m.ps?splitText(c,'P.S. '+m.ps,fine,366):[];
-  const pages=[];
-  for(let i=0;i<body.length;i+=44)pages.push({lines:body.slice(i,i+44),notes:[]});
-  const signed=pages.at(-1);
-  signed.signature=true;
-  signed.notes=ps.slice(0,Math.max(4,44-signed.lines.length));
-  for(let i=signed.notes.length;i<ps.length;i+=44)pages.push({lines:[],notes:ps.slice(i,i+44)});
+  // Grow the paper with the text. Reserve space for the signature and footer.
+  const pages=[],limit=7600-205-header.length*65-88-48-260;
+  let sheet;
+  function addLine(key,line,height){
+   if(!sheet||sheet.height+height>limit){
+    sheet={lines:[],notes:[],height:0};
+    pages.push(sheet);
+   }
+   sheet[key].push(line);sheet.height+=height;
+  }
+  for(const line of body)addLine('lines',line,line?31:16);
+  sheet.signature=true;
+  for(const line of ps)addLine('notes',line,26);
   const showPage=(ix,auto)=>{
    const {lines,notes,signature}=pages[ix],last=ix===pages.length-1;
-   const h=205+header.length*65+lines.reduce((sum,l)=>sum+(l?31:16),0)+(signature?88:0)+notes.length*26+(last?0:48)+260;
+   const h=205+header.length*65+pages[ix].height+(signature?88:0)+(last?0:48)+260;
    const scale=Math.min(2.5,7600/h,Math.sqrt(14000000/(600*h)));
    canvas.width=Math.ceil(600*scale);canvas.height=Math.ceil(h*scale);
    c.scale(scale,scale);c.save();c.translate(600,0);c.rotate(Math.PI/2);c.drawImage(bg,0,0,h,600);c.restore();
