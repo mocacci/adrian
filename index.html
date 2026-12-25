@@ -8,6 +8,17 @@
 <!-- 중요한 변경을 알릴 때만 아래 숫자를 1씩 올리세요. -->
 <meta name="belmont-release" content="1">
 <style>
+.pfSection{margin-top:28px;border-top:1px solid #76304525;padding-top:18px}
+.pfSection h3{font:normal 1.55rem Georgia,serif;color:#761e35;margin:0 0 6px}
+.pfSection h3 span{font:normal .85rem Georgia,serif;letter-spacing:.1em;margin-right:6px}
+.pfSection .hint{margin:0;line-height:1.65}
+.pfSection .fields{margin:17px 0 0}
+.pfField{min-width:0;margin-bottom:10px}
+.pfField.wide{grid-column:1/-1}
+.pfField label{display:block;margin:0!important}
+.pfField :is(input,select,textarea){width:100%;max-width:100%}
+#preview:empty::before{content:"작성한 항목이 여기에 표시돼요.";opacity:.65}
+#copyForm:disabled{opacity:.55;cursor:default}
 #refreshNote:not([hidden]){position:fixed;bottom:calc(14px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:120;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;width:max-content;max-width:94vw;padding:12px 16px;background:#fcf7ed;border:1px solid #dec9bb;border-radius:16px;box-shadow:0 6px 30px #31030e33;color:#672434;font:500 .93rem/1.5 var(--kr)}
 #refreshNote button{font:inherit;padding:9px 13px;border-radius:11px;background:#7123320c;color:inherit}
 #refreshNote button:first-of-type{background:#78192b;color:#fffaf3}
@@ -49,7 +60,7 @@ body:has(#reader[open],#guide[hidden]) #refreshNote,#refreshNote[hidden]{display
 <dialog id="reader" aria-labelledby="heading"><div class="bar"><button id="back">목차</button><i>The Belmont Post</i><button id="exit" aria-label="닫기"><svg><use href="#close"/></svg></button></div><article></article></dialog>
 <div id="notice" role="status"></div>
 <aside id="refreshNote" hidden aria-label="업데이트 안내"><span role="status">새 버전이 있어요. 새로고침할까요?</span><button type="button">새로고침</button><button type="button">나중에</button></aside>
-<script src="data.js"></script><script src="entries.js"></script><script src="app.js?v=letters"></script><script src="issue.js"></script><script src="calendar.js?v=letters"></script><script src="post.js?v=3"></script><script src="keepsakes.js?v=6"></script>
+<script src="data.js"></script><script src="entries.js?v=3"></script><script src="app.js?v=profile3"></script><script src="issue.js"></script><script src="calendar.js?v=letters2"></script><script src="post.js?v=3"></script><script src="keepsakes.js?v=6"></script>
 <script>
 (()=>{
  if(location.protocol!=='https:')return;

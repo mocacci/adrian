@@ -127,18 +127,72 @@ function openPage(k,back=false){
  if(!modal.open)modal.showModal();
  modal.scrollTop=0;$('#exit').focus({preventScroll:true})
 }
-const fields=['이름','나이','출신지','거주지','외모','성격','가족관계','연애 경험','취미와 생활','추가 설정'];
+const profileGroups=[
+ ['About You','당신에 대해 알려 주세요.',[
+  ['이름','영문명 또는 한글명, 미들네임 추천'],
+  ['나이','설정상 24세 이상 추천'],
+  ['생일','12월생 추천','생일'],
+  ['거주지','예) 맨해튼 어퍼웨스트사이드','거주지'],
+  ['외모','인상, 옷차림, 자주 쓰는 향수','외모',true],
+  ['성격','엉뚱한 농담을 주고받을수록 아드리안의 매력이 살아나요.','성격',true],
+  ['부서','홍보·인테리어·설계·재무 등'],
+  ['버릇','예) 긴장하면 귀걸이를 만진다.'],
+  ['친구','이름, 친해진 계기, 요즘 관심사'],
+  ['추가 설정','고향, 가족, 가족만 부르는 애칭, 성장 과정, 전공, 이전 직장 등','배경',true]
+ ]],
+ ['The Little Things','누군가는 당신의 사소한 취향까지 기억하고 있을지도 몰라요.',[
+  ['好','좋아하는 음식, 물건, 행동 등','好 · 좋아하는 것'],
+  ['嫌','싫어하는 음식, 물건, 행동 등','嫌 · 싫어하는 것'],
+  ['취미와 생활','평소의 일과, 주말을 보내는 방법','취미와 생활',true]
+ ]],
+ ['The Missing Years','그가 모르는 당신의 3년.',[
+  ['사고 후 3년간 있었던 일','이직, 이사, 여행, 새로 만난 사람들, 예전과 달라진 취향, 새로 생긴 습관','사고 후 3년간 있었던 일',true],
+ ]]
+];
+const profileFields=profileGroups.flatMap(g=>g[2]);
+const sampleProfiles=[
+ ['Lucy May Bennett','24세','12월 8일','갈색 단발에 옅은 주근깨. 늘 감귤 향이 난다.','붙임성이 좋고 긴장할수록 농담이 늘어난다.','홍보팀','빨대 포장지를 돌돌 만다.','룸메이트 조. 다이너에서 함께 일했다.','오하이오 출신. 부모님은 철물점을 운영한다. 집에서는 메이라고 부른다. 신문방송학 전공.','갓 구운 베이글, 낱말 퍼즐','눅눅한 감자튀김, 새치기','복학 후 교지 광고를 맡으며 첫 월급을 벌었다. 겁내던 지하철도 이제는 노선도 없이 탄다.'],
+ ['Vivian Rose Hayes','27세','12월 16일','어깨에 닿는 밤색 웨이브, 붉은 립스틱과 장미 향수.','엉뚱한 가정을 진지하게 묻고 뻔뻔한 대답에 잘 웃는다.','홍보팀','마음에 드는 대사를 수첩에 적는다.','비디오 가게 점원 니나. 영화 결말을 두고 자주 다툰다.','보스턴에서 영사 기사의 딸로 자랐다. 가족은 로지라고 부른다. 영문학을 전공하고 광고 회사에서 일했다.','해피 엔딩, 눈 오는 밤의 산책','스포일러, 일방적인 약속 취소','혼자 뉴욕으로 돌아와 처음으로 집을 구했다. 예전에는 질색하던 극장 맨 앞줄을 요즘은 일부러 고른다.'],
+ ['June Elizabeth Park','26세','12월 11일','긴 생머리와 은테 안경. 회색 코트에 은은한 비누 향.','차분하게 듣다가 뜻밖의 순간에 짓궂은 한마디를 던진다.','설계팀','냅킨에 건물 평면도를 그린다.','기차에서 친해진 간호사 리사. 서로 잡지를 바꿔 읽는다.','롱아일랜드에서 부모님과 남동생 곁에서 자랐다. 건축학을 전공하고 소규모 설계 사무소에서 일했다.','창가 자리, 직접 녹음한 테이프','이어폰을 허락 없이 빼는 사람','재활을 마치고 역 근처로 독립했다. 늘 조용히 다니던 출근길에 이젠 음악을 틀고 지나가는 집의 지붕을 센다.'],
+ ['Rita Isabel Costa','28세','12월 3일','짙은 곱슬머리를 높게 묶고 금빛 링 귀걸이를 한다.','생활력이 강하고 남에게 받은 호의는 꼭 돌려준다.','재무팀','영수증 뒷면에 합계를 다시 써 본다.','사촌이자 절친 소피아. 주말마다 함께 벼룩시장을 돈다.','뉴어크의 포르투갈계 가정에서 자란 장녀. 회계학을 전공하고 호텔 경리로 일했다.','따뜻한 에그타르트, 가격 흥정','음식 낭비, 생색내기','새벽 빵집 일을 도우며 병원비를 갚았다. 돈이 아까워 사지 않던 생화를 금요일마다 한 송이씩 산다.'],
+ ['Ivy Jean Mercer','25세','12월 29일','짧은 검은 머리에 색이 다른 귀걸이 한 쌍. 삼나무 향이 난다.','호기심이 많고 마음에 든 상대에게 장난을 건다.','인테리어팀','두 손으로 네모를 만들어 구도를 잡는다.','암실을 같이 쓰는 사진가 루. 심야 영화 단골이다.','산타페에서 도예가 어머니와 자랐다. 집에서는 지니라고 불린다. 미대 졸업 후 무대 미술을 도왔다.','낡은 간판, 첫눈 내린 골목','사진 찍을 때 웃으라는 말','사고 뒤 처음 산 카메라로 매일 한 장씩 찍었다. 인물은 피했는데 요즘은 웃기 직전의 얼굴을 오래 기다린다.'],
+ ['Eleanor Frances Whitmore','29세','12월 22일','단정하게 틀어 올린 금발, 진주 귀걸이와 아이리스 향수.','정중한 얼굴로 상대의 농담을 두 배로 돌려준다.','행사·운영팀','곤란한 질문을 받으면 반지를 돌린다.','기숙학교 동창 블레어. 지루한 만찬에서 서로를 구해 준다.','샌즈포인트의 오래된 금융가 집안에서 자랐다. 가족만 넬이라고 부른다. 미술사 전공 후 경매 회사에서 일했다.','복식 테니스, 빈 무도회장','부모님이 주선한 우연한 만남','가족이 잡아 준 일정을 거절하고 직접 일자리를 구했다. 한때는 첫 춤을 기다렸지만 지금은 먼저 손을 내민다.']
+];
+function sampleProfile(i){
+ const [,town,hobby]=presets[i];
+ const [이름,나이,생일,외모,성격,부서,버릇,친구,background,likes,dislikes,recent]=sampleProfiles[i];
+ return {이름,나이,생일,거주지:places[town],외모,성격,부서,버릇,친구,'추가 설정':background,好:likes,嫌:dislikes,'취미와 생활':hobby,'사고 후 3년간 있었던 일':recent}
+}
+function mergeProfileFields(target,keys){
+ const values=[form[target]||''];
+ for(const key of keys){
+  if(form[key]?.trim())values.push(key+': '+form[key].trim());
+  delete form[key]
+ }
+ if(values.length>1)form[target]=values.filter(Boolean).join('\n')
+}
+mergeProfileFields('추가 설정',['출신지','가족관계','미들네임·애칭','연애 경험']);
+mergeProfileFields('취미와 생활',['못 해 본 것','배우고 싶은 것']);
+mergeProfileFields('사고 후 3년간 있었던 일',['예전과 달라진 취향','새로 생긴 습관']);
 function build(head){
- const opts=Object.entries(places).map(([n,v])=>'<option value="'+n+'" '+(form['거주지']===v?'selected':'')+'>'+v+'</option>').join('');
- page.innerHTML=head+'<p>벨몬트 헤리티지의 신입사원으로 첫 출근을 준비하세요. 빈칸은 복사할 때 빠집니다.</p><details><summary>추천 설정 6가지</summary><p class="hint">예시를 고르면 거주지와 취미·생활 두 항목이 바뀝니다.</p><div class="actions">'+presets.map(([n],i)=>'<button class="plain" data-example="'+i+'">'+n+'</button>').join('')+'</div></details>'+
- '<div class="fields">'+fields.map((n,i)=>'<label class="'+(i===3||i>7?'wide':'')+'">'+n+
- (i===3?'<select id="location" aria-label="동네 고르기"><option value="">동네 고르기 또는 아래에 직접 입력</option>'+opts+'</select>':'')+
- (i>7?'<textarea data-field="'+n+'">'+esc(form[n]||'')+'</textarea>':'<input autocomplete="off" data-field="'+n+'" placeholder="'+['영문명 또는 한글명','예) 27세','예) 펜실베이니아','예) 맨해튼 어퍼웨스트사이드','인상, 헤어스타일, 옷차림','말투, 습관, 버릇','가족 구성과 관계','과거의 연애, 이상형'][i]+'" value="'+esc(form[n]||'')+'">')+'</label>').join('')+'</div>'+
+ const opts=Object.entries(places).map(([n,v])=>'<option value="'+esc(n)+'" '+(form['거주지']===v?'selected':'')+'>'+esc(v)+'</option>').join('');
+ function field([key,hint,label=key,long]){
+  const value=esc(form[key]||''),id='pf-'+profileFields.findIndex(f=>f[0]===key);
+  const attrs=' id="'+id+'" data-field="'+key+'" placeholder="'+esc(hint)+'"';
+  const select=key==='거주지'?'<select id="location" aria-label="동네 고르기"><option value="">동네 고르기 또는 아래에 직접 입력</option>'+opts+'</select>':'';
+  return '<div class="pfField '+(long||select?'wide':'')+'"><label for="'+id+'">'+label+'</label>'+select+
+    (long?'<textarea rows="3"'+attrs+'>'+value+'</textarea>':'<input autocomplete="off"'+attrs+' value="'+value+'">')+'</div>'
+ }
+ page.innerHTML=head+'<p>벨몬트 헤리티지의 신입사원으로 첫 출근을 준비하세요. 작성한 내용만 복사돼요.</p><details><summary>추천 설정 6가지</summary><p class="hint">예시를 고르면 모든 칸이 채워져요. 마음에 드는 부분만 남겨도 좋아요.</p><div class="actions">'+presets.map(([n],i)=>'<button class="plain" data-example="'+i+'">'+n+'</button>').join('')+'</div></details>'+
+ profileGroups.map(([title,desc,list],i)=>'<section class="pfSection"><h3><span>0'+(i+1)+'</span> '+title+'</h3><p class="hint">'+desc+'</p><div class="fields">'+list.map(field).join('')+'</div></section>').join('')+
  '<h3>채팅용 미리보기</h3><div id="preview"></div><p class="hint">작성 내용은 이 브라우저에만 자동 저장됩니다.</p><div class="actions"><button id="copyForm" class="primary">'+svg('copy')+'페르소나 복사</button><button class="plain" id="clear">초기화</button></div>';
  preview()
 }
 function preview(){
- $('#preview').textContent=['직장: 벨몬트 헤리티지 신입사원',...fields.filter(n=>form[n]?.trim()).map(n=>n+': '+form[n].trim())].join('\n')
+ const output=profileFields.filter(([key])=>form[key]?.trim()).map(([key,,label=key])=>
+  (key==='好'||key==='嫌'?key:label)+': '+form[key].trim()).join('\n');
+ $('#preview').textContent=output;
+ $('#copyForm').disabled=!output
 }
 page.addEventListener('input',e=>{
  const n=e.target.dataset.field;if(!n)return;
@@ -171,7 +225,9 @@ document.addEventListener('click',e=>{
  }
  if(d.place){form['거주지']=places[d.place];save('profile',form);openPage('persona');toast('거주지를 선택했어요.');return}
  if(d.example!==undefined){
- let [,town,hobby]=presets[d.example];form['거주지']=places[town];form['취미와 생활']=hobby;save('profile',form);openPage('persona',true);toast(town+' 설정을 적용했어요.');return
+ const [name]=presets[d.example];
+  if(profileFields.some(([key])=>form[key]?.trim())&&!confirm('작성한 내용을 모두 ‘'+name+'’ 예시로 바꿀까요? 취소하면 기존 내용이 유지돼요.'))return;
+  form=sampleProfile(d.example);save('profile',form);openPage('persona',true);toast(name+' 설정을 적용했어요.');return
  }
  if(b.id==='copyForm')return copy($('#preview').textContent);
  if(b.id==='clear'){b.textContent='정말 지우기';b.id='confirmClear';setTimeout(()=>{b.id='clear';b.textContent='초기화'},3500);return}
