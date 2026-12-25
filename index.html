@@ -4,7 +4,7 @@
 <meta name="description" content="1999년 뉴욕 크리스마스 생활사전. 거주지, 사교계, 영화와 음악, 캐릭터 채팅용 페르소나 만들기.">
 <meta name="theme-color" content="#600f17"><link rel="stylesheet" href="style.css"><link rel="icon" href="data:,"><link rel="stylesheet" href="edition.css"><link rel="stylesheet" href="season.css"><link rel="preload" href="Pretendard.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="winter.css">
 <link rel="preload" href="GreatVibes.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="letter.css"><link rel="stylesheet" href="post.css?v=1">
+<link rel="stylesheet" href="letter.css"><link rel="stylesheet" href="post.css?v=4">
 <!-- 중요한 변경을 알릴 때만 아래 숫자를 1씩 올리세요. -->
 <meta name="belmont-release" content="1">
 <style>
@@ -38,7 +38,7 @@ body:has(#reader[open],#guide[hidden]) #refreshNote,#refreshNote[hidden]{display
 <button data-find class="jump">생활사전 검색 <svg><use href="#find"/></svg></button></div>
 <div class="photo"><div class="pic street" role="img" aria-label="눈 내리는 뉴욕의 크리스마스 거리와 노란 택시"></div><i>Manhattan, December ’99</i></div>
 </div><div class="satin" aria-hidden="true"><img src="ribbon.png" alt=""></div>
-</section><div class="direct"><button data-open="persona"><small>PERSONA</small><b>페르소나 만들기</b></button><button data-open="calendar"><small>DECEMBER 1999</small><b>나의 12월 달력</b></button><button data-open="notes"><small>USER NOTES</small><b>유저노트 복사</b></button></div><button class=postEntry data-open=post><svg><use href=#mail /></svg> 아드리안의 편지함 <i>Letters from Adrian</i></button><div class="home lace"><div class="library"><div class="lookup"><div class="kicker">CHRISTMAS IN NEW YORK</div><h2>1999 뉴욕 생활사전</h2>
+</section><div class="direct"><button data-open="persona"><small>PERSONA</small><b>페르소나 만들기</b></button><button data-open="calendar"><small>DECEMBER 1999</small><b>나의 12월 달력</b></button><button data-open="notes"><small>USER NOTES</small><b>유저노트 복사</b></button></div><button class=postEntry data-open=post><svg><use href=#mail /></svg> 아드리안의 편지함 <i>Letters from Adrian</i></button><button class="postEntry" id="souvenirs">12월의 기념품 <i>December Keepsakes</i></button><div class="home lace"><div class="library"><div class="lookup"><div class="kicker">CHRISTMAS IN NEW YORK</div><h2>1999 뉴욕 생활사전</h2>
 <div class="finder"><svg><use href="#find"/></svg><input type="search" id="q" aria-label="생활사전 통합 검색" placeholder="무엇이 궁금하세요?" autocomplete="off"></div>
 <div id="suggest"><span>추천 검색어</span><button>로코 영화</button><button>뉴포트</button><button>첫 데이트</button></div></div><nav id="nav" aria-label="목차"></nav></div><div id="results" hidden><div class="titleline"><h3 aria-live="polite" id="matches"></h3><button id="reset">목차 보기</button></div><div id="hits"></div></div>
 </div>
@@ -49,7 +49,7 @@ body:has(#reader[open],#guide[hidden]) #refreshNote,#refreshNote[hidden]{display
 <dialog id="reader" aria-labelledby="heading"><div class="bar"><button id="back">목차</button><i>The Belmont Post</i><button id="exit" aria-label="닫기"><svg><use href="#close"/></svg></button></div><article></article></dialog>
 <div id="notice" role="status"></div>
 <aside id="refreshNote" hidden aria-label="업데이트 안내"><span role="status">새 버전이 있어요. 새로고침할까요?</span><button type="button">새로고침</button><button type="button">나중에</button></aside>
-<script src="data.js"></script><script src="entries.js"></script><script src="app.js?v=letters"></script><script src="issue.js"></script><script src="calendar.js?v=letters"></script><script src="post.js?v=1"></script>
+<script src="data.js"></script><script src="entries.js"></script><script src="app.js?v=letters"></script><script src="issue.js"></script><script src="calendar.js?v=letters"></script><script src="post.js?v=3"></script><script src="keepsakes.js?v=6"></script>
 <script>
 (()=>{
  if(location.protocol!=='https:')return;

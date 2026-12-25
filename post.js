@@ -186,11 +186,19 @@ function dayView(d,focus){
  ${act('add','이날 편지 추가',d,'primary')} ${act('home','편지함')}</section>`);
  if(focus&&!sessionOnly)toast('12월 '+d+'일에 편지가 도착했어요.')
 }
+const styles={noto:['노토 명조','BelmontNoto',18,16],serif:['나눔명조','BelmontSerif',18,16],ham:['함렡','BelmontHam',17,16],sans:['고딕체','Pretendard',17,15]};
+const preference=read('letter-style',{})||{};
+const face=(k,v)=>Object.hasOwn(styles,preference[k])?preference[k]:v;
+let main=face('main','noto'),note=face('note','ham');
+function options(k,v){
+ return '<label>'+k+'<select>'+Object.entries(styles).map(([key,[name]])=>'<option value="'+key+'" '+(key===v?'selected':'')+'>'+name+'</option>').join('')+'</select></label>'
+}
 function show(m,button){
  const origin=button.getBoundingClientRect();
  if(!m.seen){m.seen=true;persist()}
  m=cleanLetter(m);
  layout('read',`<div class="letter personal">
+ <div id="typePick">${options('본문',main)}${options('추신',note)}</div>
  <div class="packet"><div class="lining"></div><div class="stationery">
  <small>BELMONT HERITAGE &nbsp; · &nbsp; DEC ${m.day}, 1999</small>
  <h2 id="heading">Dear ${esc(m.to)},</h2>
@@ -198,6 +206,15 @@ function show(m,button){
  <p class="sign">Adrian Belmont</p>${m.ps?'<div class="hint">P.S. '+esc(m.ps).replaceAll('\n','<br>')+'</div>':''}
  </div><div class="pocket" aria-hidden="true"><div class="folds"></div><div class="lap"></div><img src="wax.png" alt=""></div></div>
  <div class="postActions">${act('png','이미지로 저장',m.id,'primary')} ${m.id!==first.id?act('edit','편지 수정',m.id):''} ${act('date','목록',m.day)} ${act('home','편지함')}</div><div id="prints"></div></div>`,true);
+ const picks=page.querySelectorAll('#typePick select'),paper=page.querySelector('.stationery');
+ function applyType(){
+  paper.dataset.font=main;paper.dataset.note=note;
+  $('#prints').replaceChildren();
+ }
+ applyType();
+ $('#typePick').onchange=()=>{
+  main=picks[0].value;note=picks[1].value;applyType();save('letter-style',{main,note})
+ };
  if(!reduced.matches){
   if($('.packet').offsetHeight<innerHeight*1.35)drawLetter(origin);
   else $('.packet').animate([{opacity:0,transform:'translateY(45px)'},{opacity:1,transform:'none'}],{duration:490})
@@ -251,10 +268,11 @@ async function printLetter(m,b){
  const target=$('#prints');if(b.disabled)return;b.disabled=true;b.textContent='이미지 준비 중';
  try{
   const loadImg=async src=>{const i=new Image();i.src=src;await i.decode();return i};
-  const [bg,wax]=await Promise.all([loadImg('velvet.jpg'),loadImg('wax.png'),document.fonts.load('54px "Great Vibes"','Dear'),document.fonts.load('17px Pretendard','편지')]);
-  if(!target.isConnected)return;
+  const regular=styles[main][2]+'px '+styles[main][1]+',BelmontNoto,Pretendard,sans-serif',fine=styles[note][3]+'px '+styles[note][1]+',BelmontNoto,Pretendard,sans-serif';
+  const [bg,wax]=await Promise.all([loadImg('velvet.jpg'),loadImg('wax.png'),document.fonts.load('54px "Great Vibes"','Dear'),document.fonts.load('17px Pretendard','편지'),document.fonts.load('18px BelmontNoto','편지'),document.fonts.load(regular,'편지'),document.fonts.load(fine,'추신')]);
+  if(!target.isConnected||!regular.startsWith(styles[main][2]+'px '+styles[main][1])||!fine.startsWith(styles[note][3]+'px '+styles[note][1]))return;
   const canvas=document.createElement('canvas'),c=canvas.getContext('2d');
-  const regular='17px Pretendard,sans-serif',script='54px "Great Vibes",Pretendard,sans-serif',fine='15px Pretendard,sans-serif';
+  const script='54px "Great Vibes",Pretendard,sans-serif';
   const header=splitText(c,'Dear '+m.to+',',script,395),body=splitText(c,m.body,regular,392),ps=m.ps?splitText(c,'P.S. '+m.ps,fine,366):[];
   // Grow the paper with the text. Reserve space for the signature and footer.
   const pages=[],limit=7600-205-header.length*65-88-48-260;
@@ -272,7 +290,7 @@ async function printLetter(m,b){
   const showPage=(ix,auto)=>{
    const {lines,notes,signature}=pages[ix],last=ix===pages.length-1;
    const h=205+header.length*65+pages[ix].height+(signature?88:0)+(last?0:48)+260;
-   const scale=Math.min(2.5,7600/h,Math.sqrt(14000000/(600*h)));
+   const scale=Math.min(3.5,7600/h,Math.sqrt(14000000/(600*h)));
    canvas.width=Math.ceil(600*scale);canvas.height=Math.ceil(h*scale);
    c.scale(scale,scale);c.save();c.translate(600,0);c.rotate(Math.PI/2);c.drawImage(bg,0,0,h,600);c.restore();
    const grad=(x,y,X,Y,...colors)=>{const g=c.createLinearGradient(x,y,X,Y);colors.forEach((col,i)=>g.addColorStop(i/(colors.length-1),col));return g};

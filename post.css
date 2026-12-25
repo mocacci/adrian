@@ -59,3 +59,35 @@
 .wrap .direct{margin-bottom:0}
 .wrap .postEntry{margin-bottom:52px}
 #reader[data-kind=letter] .postActions button{min-height:46px;margin:0;padding:0 15px;color:#fff5e7!important;background:#67162ad9!important;border:1px solid #ffdfc455;border-radius:12px}
+@font-face{font-family:BelmontSerif;src:url("NanumMyeongjo-Regular.ttf") format("truetype");font-display:swap}
+@font-face{font-family:BelmontNoto;src:url("NotoSerifKR-Regular.woff2") format("woff2");font-display:swap}
+@font-face{font-family:BelmontHam;src:url("Hahmlet.ttf") format("truetype");font-weight:100 900;font-display:swap}
+#reader[data-kind=keepsakes] .ksTools button,#reader[data-kind=keepsakes] #ksProof>button,#reader #postForm>button,#reader[data-kind=post] article>button[data-post]{
+ display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;box-sizing:border-box;height:45px;min-height:45px;padding:0 14px;margin:0;line-height:1.2
+}
+#reader .personal .stationery p:not(.sign){text-rendering:optimizeLegibility}
+#reader .personal [data-font=serif] p:not(.sign),#reader .personal [data-font=noto] p:not(.sign){font-size:clamp(16px,3.8cqi,18px);line-height:1.85}
+#reader .personal .stationery .hint{font-size:clamp(15px,3.45cqi,16px);line-height:1.65}
+#typePick{display:flex;align-items:center;justify-content:center;gap:14px;color:#fff4e6;font:14px var(--kr);margin:32px auto 0;position:relative;flex-wrap:wrap}
+#typePick select{font:inherit;color:#692332;background:#fff8ef;border:1px solid #dfc1a1;border-radius:10px;padding:9px;margin-left:6px}
+#reader .personal [data-font=serif] p:not(.sign),#reader .personal [data-note=serif] .hint{font-family:BelmontSerif,Pretendard,serif}
+#reader .personal [data-font=noto] p:not(.sign),#reader .personal [data-note=noto] .hint{font-family:BelmontNoto,Pretendard,serif}
+#reader .personal [data-font=ham] p:not(.sign),#reader .personal [data-note=ham] .hint{font-family:BelmontHam,BelmontNoto,Pretendard,serif}
+#reader .personal [data-note=sans] .hint,#reader .personal [data-font=sans] p:not(.sign){font-family:var(--kr)}
+.wrap .postEntry:has(+ #souvenirs){margin-bottom:8px}
+#reader[data-kind=keepsakes]{width:min(100%,720px);background:#fcf7ed}
+#reader[data-kind=keepsakes] article{padding:26px 5% 44px}
+#reader .souvenir{display:flex;align-items:center;gap:12px;width:100%;border-top:1px solid #d7c5b7;padding:19px 2px;color:#60242c;text-align:left}
+.souvenir i{margin-left:auto;text-align:right;font:italic 16px var(--serif)}
+.souvenir small{font:14px var(--serif);color:#945e4b}
+.souvenir b{flex-shrink:0;font-size:1rem}
+#reader .souvenir:hover{background:#ead5c440}
+.ksTools,.ksRow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:14px 0}
+.ksRow button:first-child{flex:1;min-width:0;text-align:left;overflow-wrap:anywhere}
+#ksRaw{display:block;width:100%;background:#fffaf3;border:1px solid #dbbfb5;border-radius:12px;padding:14px;font:16px/1.65 var(--kr);margin:10px 0;resize:vertical}
+#ksProof{text-align:center}
+#ksProof img{display:block;width:100%;margin:18px auto;box-shadow:0 6px 18px #471b1f26}
+#ksError{color:#87192b}
+
+#reader .letter:not(.personal) .stationery p:not(.sign),
+#reader .letter:not(.personal) .stationery .hint{font-family:BelmontNoto,Pretendard,serif;font-weight:400;text-rendering:optimizeLegibility}
